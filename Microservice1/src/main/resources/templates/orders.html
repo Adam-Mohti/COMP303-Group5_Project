@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Order Management</title>
+</head>
+<body>
+<h1>Order Management</h1>
+
+<a th:href="@{/home}">Back to Home</a>
+
+<br><br>
+
+<a th:href="@{/orders/add}">Place New Order</a>
+
+<br><br>
+
+<table border="1">
+<thead>
+<tr>
+<th>Order ID</th>
+<th>Customer ID</th>
+<th>Total Amount</th>
+<th>Order Date</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+<tr th:each="order : ${orders}">
+<td th:text="${order.id}"></td>
+<td th:text="${order.customerId}"></td>
+<td th:text="${order.totalAmount}"></td>
+<td th:text="${order.orderDate}"></td>
+<td th:text="${order.status}"></td>
+
+<td>
+<a th:href="@{/orders/view/{id}(id=${order.id})}">View</a>
+
+<form th:action="@{/orders/cancel/{id}(id=${order.id})}" method="post">
+<button type="submit">Cancel</button>	
+</form>
+</td>
+</tr>
+</tbody>
+</table>
+
+</body>
+</html>

@@ -5,6 +5,9 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
 
 /*
  * Eskim Trilles - 301434046
@@ -14,6 +17,9 @@ import jakarta.validation.constraints.NotBlank;
  * December 15, 2026
  */
 
+@Data
+@Builder
+@AllArgsConstructor
 @Document(collection = "customers")
 public class Customer {
 

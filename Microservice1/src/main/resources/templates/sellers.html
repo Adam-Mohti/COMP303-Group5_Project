@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Sellers</title>
+</head>
+<body>
+
+<h1>Seller Management</h1>
+
+<a th:href="@{/home}">Back to Home</a>
+<br><br>
+
+<a th:href="@{/sellers/add}">Add New Seller</a>
+
+<br><br>
+
+<table border="1">
+<thead>
+<tr>
+<th>Seller Name</th>
+<th>Business Name</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+<tr th:each="seller : ${sellers}">
+<td th:text="${seller.sellerName}"></td>
+<td th:text="${seller.businessName}"></td>
+<td th:text="${seller.email}"></td>
+<td th:text="${seller.phone}"></td>
+<td th:text="${seller.status}"></td>
+
+<td>
+<a th:href="@{/sellers/view/{id}(id=${seller.id})}">View</a> |
+<a th:href="@{/sellers/edit/{id}(id=${seller.id})}">Edit</a> |
+<a th:href="@{/sellers/delete/{id}(id=${seller.id})}">Delete</a>
+</td>
+</tr>
+</tbody>
+</table>
+
+<p th:if="${#lists.isEmpty(sellers)}">No sellers found.</p>
+
+</body>
+</html>

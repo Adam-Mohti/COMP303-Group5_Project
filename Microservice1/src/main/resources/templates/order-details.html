@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Order Details</title>
+</head>
+<body>
+<h1>Order Details</h1>
+
+<p>
+<strong>Order ID:</strong>
+<span th:text="${order.id}"></span>
+</p>
+
+<p>
+<strong>Customer ID:</strong>
+<span th:text="${order.customerId}"></span>
+</p>
+
+<p>
+<strong>Shipping Address:</strong>
+<span th:text="${order.shippingAddress}"></span>
+</p>
+
+<p>
+<strong>Order Date:</strong>
+<span th:text="${order.orderDate}"></span>
+</p>
+
+<p>
+<strong>Total Amount:</strong>
+<span th:text="${order.totalAmount}"></span>
+</p>
+
+<p>
+<strong>Status:</strong>
+<span th:text="${order.status}"></span>
+</p>
+
+<h2>Purchased Products</h2>
+
+<table border="1">
+<thead>
+<tr>
+<th>Product ID</th>
+<th>Quantity</th>
+<th>Unit Price</th>
+<th>Subtotal</th>
+</tr>
+</thead>
+
+<tbody>
+<tr th:each="item : ${order.purchasedProducts}">
+<td th:text="${item.productId}"></td>
+<td th:text="${item.quantity}"></td>
+<td th:text="${item.unitPrice}"></td>
+<td th:text="${item.unitPrice * item.quantity}"></td>
+</tr>
+</tbody>
+</table>
+
+<h2>Update Order Status</h2>
+
+<form th:action="@{/orders/update-status/{id}(id=${order.id})}"
+      method="post">
+
+<select name="status">
+<option value="Placed">Placed</option>
+<option value="Processing">Processing</option>
+<option value="Shipped">Shipped</option>
+<option value="Delivered">Delivered</option>
+<option value="Cancelled">Cancelled</option>
+</select>
+
+<button type="submit">Update Status</button>
+
+</form>
+
+<br>
+
+<a th:href="@{/orders}">Back to Orders</a>
+</body>
+</html>

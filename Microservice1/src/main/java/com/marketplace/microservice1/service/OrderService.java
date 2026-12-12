@@ -3,6 +3,7 @@ package com.marketplace.microservice1.service;
 import org.springframework.stereotype.Service;
 
 import com.marketplace.microservice1.model.Order;
+import com.marketplace.microservice1.model.OrderItem;
 import com.marketplace.microservice1.repository.OrderRepository;
 import com.marketplace.microservice1.repository.ProductRepository;
 
@@ -47,34 +48,60 @@ public class OrderService {
     // Place a new order
     public Mono<Order> placeOrder(Order order) {
 
+        if (order.getPurchasedProducts() == null ||
+                order.getPurchasedProducts().isEmpty()) {
+            return Mono.error(new RuntimeException("An order must contain at least one product."));
+        }
+
+        // Check for duplicate products and invalid quantities
+        java.util.Set<String> productIds = new java.util.HashSet<>();
+
+        for (OrderItem item : order.getPurchasedProducts()) {
+
+            if (item.getQuantity() < 1) {
+                return Mono.error(new RuntimeException("Product quantity must be at least 1."));
+            }
+
+            if (!productIds.add(item.getProductId())) {
+                return Mono.error(new RuntimeException(
+                        "The same product cannot be added more than once."
+                ));
+            }
+        }
+
+        // Check all products and their stock before changing inventory
         return Flux.fromIterable(order.getPurchasedProducts())
-                .flatMap(item ->
-                    productRepository.findById(item.getProductId())
-                        .switchIfEmpty(Mono.error(
-                            new RuntimeException("Product not found: " + item.getProductId())
-                        ))
-                        .flatMap(product -> {
-                            if (product.getQuantityAvailable() < item.getQuantity()) {
-                                return Mono.error(new RuntimeException(
-                                    "Insufficient stock for: " + product.getProductName()
-                                ));
-                            }
+                .concatMap(item ->
+                        productRepository.findById(item.getProductId())
+                                .switchIfEmpty(Mono.error(new RuntimeException(
+                                        "Product not found: " + item.getProductId()
+                                )))
+                                .flatMap(product -> {
 
-                            item.setUnitPrice(product.getPrice());
+                                    if (product.getQuantityAvailable() < item.getQuantity()) {
+                                        return Mono.error(new RuntimeException(
+                                                "Insufficient stock for: " + product.getProductName()
+                                        ));
+                                    }
 
-                            product.setQuantityAvailable(
-                                product.getQuantityAvailable() - item.getQuantity()
-                            );
+                                    // Store the current product price
+                                    item.setUnitPrice(product.getPrice());
 
-                            return productRepository.save(product)
-                                    .thenReturn(item);
-                        })
+                                    // Prepare the updated stock quantity
+                                    product.setQuantityAvailable(
+                                            product.getQuantityAvailable() - item.getQuantity()
+                                    );
+
+                                    return Mono.just(product);
+                                })
                 )
                 .collectList()
-                .flatMap(items -> {
-                    double total = items.stream()
+                .flatMap(products -> {
+
+                    // Calculate the order total
+                    double total = order.getPurchasedProducts().stream()
                             .mapToDouble(item ->
-                                item.getUnitPrice() * item.getQuantity()
+                                    item.getUnitPrice() * item.getQuantity()
                             )
                             .sum();
 
@@ -82,7 +109,10 @@ public class OrderService {
                     order.setOrderDate(java.time.LocalDateTime.now());
                     order.setStatus("Placed");
 
-                    return orderRepository.save(order);
+                    // Save the updated product quantities
+                    return Flux.fromIterable(products)
+                            .concatMap(productRepository::save)
+                            .then(orderRepository.save(order));
                 });
     }
 
