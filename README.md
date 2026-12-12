@@ -669,6 +669,7 @@ All developers must follow the same Git workflow to avoid conflicts and maintain
 Before starting development, update your local `main` branch:
 
 git switch main
+
 git pull origin main
 
 
