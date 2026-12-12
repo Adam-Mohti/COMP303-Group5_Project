@@ -20,5 +20,4 @@ public class Microservice1Application {
 		SpringApplication.run(Microservice1Application.class, args);
 		System.out.println("Microservice 1 started.");
 	}
-
 }
