@@ -16,7 +16,10 @@ import com.marketplace.microservice1.model.Customer;
 import com.marketplace.microservice1.model.Order;
 import com.marketplace.microservice1.model.OrderItem;
 <<<<<<< HEAD
+<<<<<<< HEAD
 import com.marketplace.microservice1.model.Product;
+=======
+>>>>>>> 53edba7 (Implemented the order history.)
 =======
 >>>>>>> 53edba7 (Implemented the order history.)
 import com.marketplace.microservice1.service.CustomerService;
@@ -40,6 +43,7 @@ public class OrderPageController {
 	private final OrderService orderService;
 	private final CustomerService customerService;
 <<<<<<< HEAD
+<<<<<<< HEAD
 	private final ProductService productService;
 
 	public OrderPageController(OrderService orderService,
@@ -51,6 +55,9 @@ public class OrderPageController {
 	}
 =======
 
+=======
+
+>>>>>>> 53edba7 (Implemented the order history.)
     public OrderPageController(OrderService orderService, CustomerService customerService) {
         this.orderService = orderService;
         this.customerService = customerService;
