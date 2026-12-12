@@ -11,6 +11,10 @@
 <div class="menu">
 <h2>Management Menu</h2>
 
+<form th:action="@{/logout}" method="post">
+<button type="submit">Logout</button>
+</form>
+
 <a th:href="@{/sellers}">Manage Sellers</a>
 <a th:href="@{/products}">Manage Products</a>
 <a th:href="@{/customers}">Manage Customers</a>

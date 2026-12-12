@@ -13,7 +13,6 @@ import com.marketplace.microservice1.model.Seller;
  * December 15, 2026
  */
 
-@Repository
 public interface SellerRepository extends ReactiveMongoRepository<Seller, String> {
 
 }
