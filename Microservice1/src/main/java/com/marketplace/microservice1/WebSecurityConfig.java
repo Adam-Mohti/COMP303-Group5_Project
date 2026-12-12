@@ -2,6 +2,7 @@ package com.marketplace.microservice1;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.core.userdetails.MapReactiveUserDetailsService;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
@@ -65,6 +66,7 @@ public class WebSecurityConfig {
                             return reactor.core.publisher.Mono.empty();
                         })
                 )
+                .httpBasic(Customizer.withDefaults())
                 .build();
     }
 }

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.marketplace.microservice1.model.Product;
 import com.marketplace.microservice1.service.ProductService;
+import com.marketplace.microservice1.service.SellerService;
 
 import reactor.core.publisher.Mono;
 
@@ -25,9 +26,13 @@ import reactor.core.publisher.Mono;
 @RequestMapping("/products")
 public class ProductPageController {
 	private final ProductService productService;
+	
+	private final SellerService sellerService;
 
-    public ProductPageController(ProductService productService) {
+    public ProductPageController(ProductService productService,
+    		SellerService sellerService) {
         this.productService = productService;
+        this.sellerService = sellerService;
     }
 
     // Display all products
@@ -42,11 +47,12 @@ public class ProductPageController {
 
     // Display the add product form
     @GetMapping("/add")
-    public String showAddProductForm(Model model) {
-
-        model.addAttribute("product", new Product());
-
-        return "add-product";
+    public Mono<String> showAddProductForm(Model model) {
+    	model.addAttribute("product", new Product());
+    	return sellerService.getAllSellers()
+                .collectList()
+                .doOnNext(sellers -> model.addAttribute("sellers", sellers))
+                .thenReturn("add-product");
     }
 
     // Save a new product

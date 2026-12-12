@@ -42,8 +42,17 @@
 <input type="text" th:field="*{imageUrl}">
 <br><br>
 
-<label>Seller ID:</label>
-<input type="text" th:field="*{sellerId}" required>
+<label>Select Seller:</label>
+
+<select name="sellerId" required>
+    <option value="">-- Select a Seller --</option>
+
+    <option th:each="seller : ${sellers}"
+            th:value="${seller.id}"
+            th:text="${seller.businessName}">
+    </option>
+</select>
+
 <br><br>
 
 <label>Status:</label>
