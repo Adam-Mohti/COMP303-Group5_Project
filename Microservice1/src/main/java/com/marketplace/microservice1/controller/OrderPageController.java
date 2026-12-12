@@ -17,7 +17,10 @@ import com.marketplace.microservice1.model.Order;
 import com.marketplace.microservice1.model.OrderItem;
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 import com.marketplace.microservice1.model.Product;
+=======
+>>>>>>> 53edba7 (Implemented the order history.)
 =======
 >>>>>>> 53edba7 (Implemented the order history.)
 =======
@@ -42,8 +45,6 @@ import reactor.core.publisher.Mono;
 public class OrderPageController {
 	private final OrderService orderService;
 	private final CustomerService customerService;
-<<<<<<< HEAD
-<<<<<<< HEAD
 	private final ProductService productService;
 
 	public OrderPageController(OrderService orderService,
@@ -53,16 +54,6 @@ public class OrderPageController {
 	    this.customerService = customerService;
 	    this.productService = productService;
 	}
-=======
-
-=======
-
->>>>>>> 53edba7 (Implemented the order history.)
-    public OrderPageController(OrderService orderService, CustomerService customerService) {
-        this.orderService = orderService;
-        this.customerService = customerService;
-    }
->>>>>>> 53edba7 (Implemented the order history.)
 
     // Display all orders
     @GetMapping
