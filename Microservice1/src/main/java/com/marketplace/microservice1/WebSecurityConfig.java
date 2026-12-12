@@ -4,11 +4,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.core.userdetails.MapReactiveUserDetailsService;
+import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+
+import com.marketplace.microservice1.repository.AppUserRepository;
+
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 
 /*
@@ -29,15 +33,15 @@ public class WebSecurityConfig {
     }
 
     @Bean
-    public MapReactiveUserDetailsService userDetailsService() {
+    public ReactiveUserDetailsService userDetailsService(AppUserRepository userRepository) {
 
-        UserDetails user = User.builder()
-                .username("admin")
-                .password(passwordEncoder().encode("admin123"))
-                .roles("USER")
-                .build();
-
-        return new MapReactiveUserDetailsService(user);
+        return username -> userRepository.findAll()
+        		.filter(user -> user.getUsername().equals(username))
+        		.next()
+                .map(user -> User.withUsername(user.getUsername())
+                        .password(user.getPassword())
+                        .roles("USER")
+                        .build());
     }
 
     @Bean
@@ -46,7 +50,7 @@ public class WebSecurityConfig {
         return http
         		.csrf(csrf -> csrf.disable())
                 .authorizeExchange(exchange -> exchange
-                        .pathMatchers("/", "/home", "/login").permitAll()
+                        .pathMatchers("/", "/home", "/login", "/register").permitAll()
                         .anyExchange().authenticated()
                 )
                 .formLogin(form -> form

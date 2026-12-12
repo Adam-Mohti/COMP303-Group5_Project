@@ -36,7 +36,9 @@ public class SellerService {
 
     // Add a new seller
     public Mono<Seller> addSeller(Seller seller) {
-        return sellerRepository.save(seller);
+        return sellerRepository.save(seller)
+        		.doOnSuccess(savedSeller ->
+                System.out.println("SELLER SAVED: " + savedSeller.getSellerName()));
     }
 
     // Update an existing seller
