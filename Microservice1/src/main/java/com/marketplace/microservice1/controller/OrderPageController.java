@@ -10,10 +10,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ServerWebExchange;
 
+import com.marketplace.microservice1.model.Customer;
 import com.marketplace.microservice1.model.Order;
 import com.marketplace.microservice1.model.OrderItem;
+import com.marketplace.microservice1.model.Product;
+import com.marketplace.microservice1.service.CustomerService;
 import com.marketplace.microservice1.service.OrderService;
+import com.marketplace.microservice1.service.ProductService;
 
 import reactor.core.publisher.Mono;
 
@@ -29,10 +34,16 @@ import reactor.core.publisher.Mono;
 @RequestMapping("/orders")
 public class OrderPageController {
 	private final OrderService orderService;
+	private final CustomerService customerService;
+	private final ProductService productService;
 
-    public OrderPageController(OrderService orderService) {
-        this.orderService = orderService;
-    }
+	public OrderPageController(OrderService orderService,
+	                           CustomerService customerService,
+	                           ProductService productService) {
+	    this.orderService = orderService;
+	    this.customerService = customerService;
+	    this.productService = productService;
+	}
 
     // Display all orders
     @GetMapping
@@ -45,32 +56,56 @@ public class OrderPageController {
 
     // Display the order form
     @GetMapping("/add")
-    public String showAddOrderForm() {
-        return "add-order";
+    public Mono<String> showAddOrderForm(Model model) {
+
+        Order order = new Order();
+        order.setPurchasedProducts(
+            new ArrayList<>(List.of(new OrderItem()))
+        );
+
+        model.addAttribute("order", order);
+
+        Mono<List<Customer>> customers = customerService.getAllCustomers()
+                .collectList();
+
+        Mono<List<Product>> products = productService.getAllProducts()
+                .collectList();
+
+        return Mono.zip(customers, products)
+                .doOnNext(data -> {
+                    model.addAttribute("customers", data.getT1());
+                    model.addAttribute("products", data.getT2());
+                })
+                .thenReturn("add-order");
     }
 
     // Place a new order
     @PostMapping("/save")
-    public Mono<String> saveOrder(
-            @RequestParam String customerId,
-            @RequestParam String productId,
-            @RequestParam int quantity,
-            @RequestParam String shippingAddress) {
+    public Mono<String> saveOrder(ServerWebExchange exchange) {
 
-        OrderItem item = new OrderItem();
-        item.setProductId(productId);
-        item.setQuantity(quantity);
+        return exchange.getFormData()
+                .flatMap(formData -> {
 
-        List<OrderItem> items = new ArrayList<>();
-        items.add(item);
+                    String customerId = formData.getFirst("customerId");
+                    String productId = formData.getFirst("productId");
+                    String quantityValue = formData.getFirst("quantity");
+                    String shippingAddress = formData.getFirst("shippingAddress");
 
-        Order order = new Order();
-        order.setCustomerId(customerId);
-        order.setPurchasedProducts(items);
-        order.setShippingAddress(shippingAddress);
+                    OrderItem item = new OrderItem();
+                    item.setProductId(productId);
+                    item.setQuantity(Integer.parseInt(quantityValue));
 
-        return orderService.placeOrder(order)
-                .thenReturn("redirect:/orders");
+                    List<OrderItem> items = new ArrayList<>();
+                    items.add(item);
+
+                    Order order = new Order();
+                    order.setCustomerId(customerId);
+                    order.setPurchasedProducts(items);
+                    order.setShippingAddress(shippingAddress);
+
+                    return orderService.placeOrder(order)
+                            .thenReturn("redirect:/orders");
+                });
     }
 
     // Display order details
@@ -88,10 +123,15 @@ public class OrderPageController {
     @PostMapping("/update-status/{id}")
     public Mono<String> updateOrderStatus(
             @PathVariable String id,
-            @RequestParam String status) {
+            ServerWebExchange exchange) {
 
-        return orderService.updateOrderStatus(id, status)
-                .thenReturn("redirect:/orders");
+        return exchange.getFormData()
+                .flatMap(formData -> {
+                    String status = formData.getFirst("status");
+
+                    return orderService.updateOrderStatus(id, status)
+                            .thenReturn("redirect:/orders");
+                });
     }
 
     // Cancel an order

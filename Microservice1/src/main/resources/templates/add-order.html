@@ -5,17 +5,32 @@
 <title>Place Order</title>
 </head>
 <body>
+
 <h1>Place a New Order</h1>
 
 <form th:action="@{/orders/save}" method="post">
 
-<label>Customer ID:</label>
-<input type="text" name="customerId" required>
+<label>Select Customer:</label>
+<select name="customerId" required>
+<option value="">-- Select a Customer --</option>
+
+<option th:each="customer : ${customers}"
+th:value="${customer.id}"
+th:text="${customer.firstName + ' ' + customer.lastName}">
+</option>
+</select>
 
 <br><br>
 
-<label>Product ID:</label>
-<input type="text" name="productId" required>
+<label>Select Product:</label>
+<select name="productId" required>
+<option value="">-- Select a Product --</option>
+
+<option th:each="product : ${products}"
+th:value="${product.id}"
+th:text="${product.productName + ' - $' + product.price}">
+</option>
+</select>
 
 <br><br>
 
@@ -36,5 +51,6 @@
 <br>
 
 <a th:href="@{/orders}">Back to Orders</a>
+
 </body>
 </html>
