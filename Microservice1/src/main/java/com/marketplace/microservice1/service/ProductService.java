@@ -66,4 +66,17 @@ public class ProductService {
     public Mono<Void> deleteProduct(String id) {
         return productRepository.deleteById(id);
     }
+    
+    public Flux<Product> searchProductsByName(String name) {
+        return productRepository.findAll()
+                .filter(product -> product.getProductName()
+                        .toLowerCase()
+                        .contains(name.toLowerCase()));
+    }
+
+    public Flux<Product> searchProductsByCategory(String category) {
+        return productRepository.findAll()
+                .filter(product -> product.getCategory()
+                        .equalsIgnoreCase(category));
+    }
 }

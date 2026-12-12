@@ -14,6 +14,29 @@
 
 <br><br>
 
+<h2>Search Products</h2>
+
+<form th:action="@{/products/search}" method="get">
+
+<label>Product Name:</label>
+<input type="text" name="name" placeholder="Search by name">
+
+<label>Category:</label>
+<select name="category">
+<option value="">All Categories</option>
+<option value="Electronics">Electronics</option>
+<option value="Clothing">Clothing</option>
+<option value="Books">Books</option>
+<option value="Home">Home</option>
+<option value="Other">Other</option>
+</select>
+
+<button type="submit">Search</button>
+
+</form>
+
+<br><br>
+
 <table border="1">
 <thead>
 <tr>

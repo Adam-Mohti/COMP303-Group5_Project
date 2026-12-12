@@ -7,11 +7,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.marketplace.microservice1.model.Product;
 import com.marketplace.microservice1.service.ProductService;
 import com.marketplace.microservice1.service.SellerService;
 
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /*
@@ -115,5 +117,26 @@ public class ProductPageController {
                     model.addAttribute("sellerId", sellerId);
                 })
                 .thenReturn("seller-products");
+    }
+    
+    @GetMapping("/search")
+    public Mono<String> searchProducts(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String category,
+            Model model) {
+
+        Flux<Product> products;
+
+        if (name != null && !name.isBlank()) {
+            products = productService.searchProductsByName(name);
+        } else if (category != null && !category.isBlank()) {
+            products = productService.searchProductsByCategory(category);
+        } else {
+            products = productService.getAllProducts();
+        }
+
+        return products.collectList()
+                .doOnNext(result -> model.addAttribute("products", result))
+                .thenReturn("products");
     }
 }

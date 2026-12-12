@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Order History</title>
+</head>
+<body>
+<h1>Customer Order History</h1>
+
+<form th:action="@{/orders/history}" method="get">
+
+<label>Select Customer:</label>
+
+<select name="customerId" required>
+<option value="">-- Select a Customer --</option>
+
+<option th:each="customer : ${customers}"
+th:value="${customer.id}"
+th:text="${customer.firstName + ' ' + customer.lastName}"
+th:selected="${customer.id == selectedCustomerId}">
+</option>
+</select>
+
+<button type="submit">View Order History</button>
+
+</form>
+
+<br>
+
+<h2>Orders</h2>
+
+<table border="1">
+<thead>
+<tr>
+<th>Order ID</th>
+<th>Total Amount</th>
+<th>Order Date</th>
+<th>Shipping Address</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+<tr th:each="order : ${orders}">
+<td th:text="${order.id}"></td>
+<td th:text="${order.totalAmount}"></td>
+<td th:text="${order.orderDate}"></td>
+<td th:text="${order.shippingAddress}"></td>
+<td th:text="${order.status}"></td>
+<td>
+<a th:href="@{/orders/view/{id}(id=${order.id})}">View Details</a>
+</td>
+</tr>
+
+<tr th:if="${#lists.isEmpty(orders)}">
+<td colspan="6">No orders found for this customer.</td>
+</tr>
+</tbody>
+</table>
+
+<br>
+
+<a th:href="@{/orders}">Back to Orders</a>
+</body>
+</html>
