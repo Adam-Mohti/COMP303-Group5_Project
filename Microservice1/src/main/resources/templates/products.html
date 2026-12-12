@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Manage Products</title>
+</head>
+<body>
+<h1>Product Management</h1>
+
+<a th:href="@{/home}">Back to Home</a>
+<br><br>
+
+<a th:href="@{/products/add}">Add New Product</a>
+
+<br><br>
+
+<table border="1">
+<thead>
+<tr>
+<th>Product Name</th>
+<th>Category</th>
+<th>Price</th>
+<th>Quantity Available</th>
+<th>Seller ID</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+<tr th:each="product : ${products}">
+<td th:text="${product.productName}"></td>
+<td th:text="${product.category}"></td>
+<td th:text="${product.price}"></td>
+<td th:text="${product.quantityAvailable}"></td>
+<td th:text="${product.sellerId}"></td>
+<td th:text="${product.status}"></td>
+
+<td>
+<a th:href="@{/products/view/{id}(id=${product.id})}">View</a> |
+<a th:href="@{/products/edit/{id}(id=${product.id})}">Edit</a> |
+<a th:href="@{/products/delete/{id}(id=${product.id})}">Delete</a>
+</td>
+</tr>
+</tbody>
+</table>
+
+<p th:if="${#lists.isEmpty(products)}">No products found.</p>
+</body>
+</html>

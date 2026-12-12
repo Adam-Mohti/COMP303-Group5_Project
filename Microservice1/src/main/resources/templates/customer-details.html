@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Customer Details</title>
+</head>
+<body>
+<h1>Customer Details</h1>
+
+<p><strong>Customer ID:</strong>
+<span th:text="${customer.id}"></span>
+</p>
+
+<p><strong>First Name:</strong>
+<span th:text="${customer.firstName}"></span>
+</p>
+
+<p><strong>Last Name:</strong>
+<span th:text="${customer.lastName}"></span>
+</p>
+
+<p><strong>Email:</strong>
+<span th:text="${customer.email}"></span>
+</p>
+
+<p><strong>Phone:</strong>
+<span th:text="${customer.phone}"></span>
+</p>
+
+<p><strong>Shipping Address:</strong>
+<span th:text="${customer.shippingAddress}"></span>
+</p>
+
+<p><strong>City:</strong>
+    <span th:text="${customer.city}"></span>
+</p>
+
+<p><strong>Country:</strong>
+<span th:text="${customer.country}"></span>
+</p>
+
+<br>
+
+<a th:href="@{/customers}">Back to Customers</a>
+
+<br><br>
+
+<a th:href="@{/customers/edit/{id}(id=${customer.id})}">Edit Customer</a>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Place Order</title>
+</head>
+<body>
+<h1>Place a New Order</h1>
+
+<form th:action="@{/orders/save}" method="post">
+
+<label>Customer ID:</label>
+<input type="text" name="customerId" required>
+
+<br><br>
+
+<label>Product ID:</label>
+<input type="text" name="productId" required>
+
+<br><br>
+
+<label>Quantity:</label>
+<input type="number" name="quantity" min="1" required>
+
+<br><br>
+
+<label>Shipping Address:</label>
+<textarea name="shippingAddress" required></textarea>
+
+<br><br>
+
+<button type="submit">Place Order</button>
+
+</form>
+
+<br>
+
+<a th:href="@{/orders}">Back to Orders</a>
+</body>
+</html>

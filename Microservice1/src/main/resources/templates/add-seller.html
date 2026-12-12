@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Add Seller</title>
+</head>
+<body>
+<h1>Register New Seller</h1>
+
+<form th:action="@{/sellers/save}" th:object="${seller}" method="post">
+
+<label>Seller Name:</label>
+<input type="text" th:field="*{sellerName}" required>
+<br><br>
+
+<label>Business Name:</label>
+<input type="text" th:field="*{businessName}" required>
+<br><br>
+
+<label>Email:</label>
+<input type="email" th:field="*{email}" required>
+<br><br>
+
+<label>Phone:</label>
+<input type="text" th:field="*{phone}">
+<br><br>
+
+<label>Business Address:</label>
+<input type="text" th:field="*{businessAddress}" required>
+<br><br>
+
+<label>Registration Date:</label>
+<input type="date" th:field="*{registrationDate}" required>
+<br><br>
+
+<label>Status:</label>
+<select th:field="*{status}">
+<option value="Active">Active</option>
+<option value="Inactive">Inactive</option>
+</select>
+<br><br>
+
+<button type="submit">Save Seller</button>
+
+</form>
+
+<br>
+<a th:href="@{/sellers}">Back to Sellers</a>
+</body>
+</html>

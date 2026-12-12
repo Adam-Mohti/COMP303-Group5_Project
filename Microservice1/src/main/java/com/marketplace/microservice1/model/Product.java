@@ -8,6 +8,9 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
 
 /*
  * Eskim Trilles - 301434046
@@ -17,6 +20,9 @@ import jakarta.validation.constraints.Pattern;
  * December 15, 2026
  */
 
+@Data
+@Builder
+@AllArgsConstructor
 @Document(collection = "products")
 public class Product {
 	//properties

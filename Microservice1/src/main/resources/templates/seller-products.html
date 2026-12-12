@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Products by Seller</title>
+</head>
+<body>
+<h1>Products by Seller</h1>
+
+<p>
+Seller ID:
+<span th:text="${sellerId}"></span>
+</p>
+
+<table border="1">
+<thead>
+<tr>
+<th>Product Name</th>
+<th>Category</th>
+<th>Price</th>
+<th>Quantity Available</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody>
+<tr th:each="product : ${products}">
+<td th:text="${product.productName}"></td>
+<td th:text="${product.category}"></td>
+<td th:text="${product.price}"></td>
+<td th:text="${product.quantityAvailable}"></td>
+<td th:text="${product.status}"></td>
+</tr>
+</tbody>
+</table>
+
+<p th:if="${#lists.isEmpty(products)}">No products found for this seller.</p>
+
+<br>
+
+<a th:href="@{/products}">Back to Products</a>
+</body>
+</html>

@@ -11,6 +11,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  * Microservice1
  * December 15, 2026
  */
+
 @EnableDiscoveryClient
 @SpringBootApplication
 public class Microservice1Application {
