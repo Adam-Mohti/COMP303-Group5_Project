@@ -1,9 +1,12 @@
 package com.marketplace.microservice1.service;
 
+import java.time.LocalDateTime;
+
 import org.springframework.stereotype.Service;
 
 import com.marketplace.microservice1.model.Order;
 import com.marketplace.microservice1.model.OrderItem;
+import com.marketplace.microservice1.repository.CustomerRepository;
 import com.marketplace.microservice1.repository.OrderRepository;
 import com.marketplace.microservice1.repository.ProductRepository;
 
@@ -22,11 +25,14 @@ import reactor.core.publisher.Mono;
 public class OrderService {
 	private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final CustomerRepository customerRepository;
 
     public OrderService(OrderRepository orderRepository,
-                        ProductRepository productRepository) {
+                        ProductRepository productRepository,
+                        CustomerRepository customerRepository) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
+        this.customerRepository = customerRepository;
     }
 
     // Get all orders
@@ -50,70 +56,52 @@ public class OrderService {
 
         if (order.getPurchasedProducts() == null ||
                 order.getPurchasedProducts().isEmpty()) {
-            return Mono.error(new RuntimeException("An order must contain at least one product."));
+            return Mono.error(new RuntimeException("Order must contain at least one product."));
         }
 
-        // Check for duplicate products and invalid quantities
-        java.util.Set<String> productIds = new java.util.HashSet<>();
+        return customerRepository.findById(order.getCustomerId())
+                .switchIfEmpty(Mono.error(
+                        new RuntimeException("Customer does not exist.")))
+                .thenMany(Flux.fromIterable(order.getPurchasedProducts())
+                        .concatMap(item -> {
 
-        for (OrderItem item : order.getPurchasedProducts()) {
+                            if (item.getQuantity() < 1) {
+                                return Mono.error(new RuntimeException(
+                                        "Quantity must be at least 1."));
+                            }
 
-            if (item.getQuantity() < 1) {
-                return Mono.error(new RuntimeException("Product quantity must be at least 1."));
-            }
+                            return productRepository.findById(item.getProductId())
+                                    .switchIfEmpty(Mono.error(
+                                            new RuntimeException("Product does not exist.")))
+                                    .flatMap(product -> {
 
-            if (!productIds.add(item.getProductId())) {
-                return Mono.error(new RuntimeException(
-                        "The same product cannot be added more than once."
-                ));
-            }
-        }
+                                        if (product.getQuantityAvailable() < item.getQuantity()) {
+                                            return Mono.error(new RuntimeException(
+                                                    "Not enough product stock."));
+                                        }
 
-        // Check all products and their stock before changing inventory
-        return Flux.fromIterable(order.getPurchasedProducts())
-                .concatMap(item ->
-                        productRepository.findById(item.getProductId())
-                                .switchIfEmpty(Mono.error(new RuntimeException(
-                                        "Product not found: " + item.getProductId()
-                                )))
-                                .flatMap(product -> {
+                                        item.setUnitPrice(product.getPrice());
 
-                                    if (product.getQuantityAvailable() < item.getQuantity()) {
-                                        return Mono.error(new RuntimeException(
-                                                "Insufficient stock for: " + product.getProductName()
-                                        ));
-                                    }
+                                        product.setQuantityAvailable(
+                                                product.getQuantityAvailable() - item.getQuantity());
 
-                                    // Store the current product price
-                                    item.setUnitPrice(product.getPrice());
+                                        return productRepository.save(product);
+                                    });
+                        }))
+                .then(Mono.defer(() -> {
 
-                                    // Prepare the updated stock quantity
-                                    product.setQuantityAvailable(
-                                            product.getQuantityAvailable() - item.getQuantity()
-                                    );
+                    double total = 0;
 
-                                    return Mono.just(product);
-                                })
-                )
-                .collectList()
-                .flatMap(products -> {
-
-                    // Calculate the order total
-                    double total = order.getPurchasedProducts().stream()
-                            .mapToDouble(item ->
-                                    item.getUnitPrice() * item.getQuantity()
-                            )
-                            .sum();
+                    for (OrderItem item : order.getPurchasedProducts()) {
+                        total += item.getUnitPrice() * item.getQuantity();
+                    }
 
                     order.setTotalAmount(total);
-                    order.setOrderDate(java.time.LocalDateTime.now());
+                    order.setOrderDate(LocalDateTime.now());
                     order.setStatus("Placed");
 
-                    // Save the updated product quantities
-                    return Flux.fromIterable(products)
-                            .concatMap(productRepository::save)
-                            .then(orderRepository.save(order));
-                });
+                    return orderRepository.save(order);
+                }));
     }
 
     // Update order status
@@ -127,10 +115,30 @@ public class OrderService {
 
     // Cancel an order
     public Mono<Order> cancelOrder(String id) {
+
         return orderRepository.findById(id)
                 .flatMap(order -> {
-                    order.setStatus("Cancelled");
-                    return orderRepository.save(order);
+
+                    if (order.getStatus().equals("Cancelled")) {
+                        return Mono.just(order);
+                    }
+
+                    return Flux.fromIterable(order.getPurchasedProducts())
+                            .concatMap(item ->
+                                    productRepository.findById(item.getProductId())
+                                            .flatMap(product -> {
+
+                                                product.setQuantityAvailable(
+                                                        product.getQuantityAvailable()
+                                                                + item.getQuantity());
+
+                                                return productRepository.save(product);
+                                            })
+                            )
+                            .then(Mono.defer(() -> {
+                                order.setStatus("Cancelled");
+                                return orderRepository.save(order);
+                            }));
                 });
     }
 
