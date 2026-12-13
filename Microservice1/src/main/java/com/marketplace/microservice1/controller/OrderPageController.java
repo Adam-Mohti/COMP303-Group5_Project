@@ -15,16 +15,7 @@ import org.springframework.web.server.ServerWebExchange;
 import com.marketplace.microservice1.model.Customer;
 import com.marketplace.microservice1.model.Order;
 import com.marketplace.microservice1.model.OrderItem;
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 import com.marketplace.microservice1.model.Product;
-=======
->>>>>>> 53edba7 (Implemented the order history.)
-=======
->>>>>>> 53edba7 (Implemented the order history.)
-=======
->>>>>>> 53edba7 (Implemented the order history.)
 import com.marketplace.microservice1.service.CustomerService;
 import com.marketplace.microservice1.service.OrderService;
 import com.marketplace.microservice1.service.ProductService;
