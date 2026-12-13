@@ -15,11 +15,21 @@ import org.springframework.web.server.ServerWebExchange;
 import com.marketplace.microservice1.model.Customer;
 import com.marketplace.microservice1.model.Order;
 import com.marketplace.microservice1.model.OrderItem;
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
 import com.marketplace.microservice1.model.Product;
+=======
+>>>>>>> 53edba7 (Implemented the order history.)
+=======
+>>>>>>> 53edba7 (Implemented the order history.)
+=======
+>>>>>>> 53edba7 (Implemented the order history.)
 import com.marketplace.microservice1.service.CustomerService;
 import com.marketplace.microservice1.service.OrderService;
 import com.marketplace.microservice1.service.ProductService;
 
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /*
@@ -139,5 +149,30 @@ public class OrderPageController {
     public Mono<String> cancelOrder(@PathVariable String id) {
         return orderService.cancelOrder(id)
                 .thenReturn("redirect:/orders");
+    }
+    
+    @GetMapping("/history")
+    public Mono<String> showOrderHistory(
+            @RequestParam(required = false) String customerId,
+            Model model) {
+
+        Mono<List<Customer>> customers = customerService.getAllCustomers()
+                .collectList();
+
+        Flux<Order> orders;
+
+        if (customerId != null && !customerId.isBlank()) {
+            orders = orderService.getOrdersByCustomer(customerId);
+        } else {
+            orders = Flux.empty();
+        }
+
+        return Mono.zip(customers, orders.collectList())
+                .doOnNext(data -> {
+                    model.addAttribute("customers", data.getT1());
+                    model.addAttribute("orders", data.getT2());
+                    model.addAttribute("selectedCustomerId", customerId);
+                })
+                .thenReturn("order-history");
     }
 }
