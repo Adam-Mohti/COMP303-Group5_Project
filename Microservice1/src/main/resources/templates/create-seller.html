@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" th:href="@{/style.css}">
 <title>Seller Details</title>
 </head>
 <body>
@@ -41,10 +42,10 @@
 
 <br>
 
-<a th:href="@{/sellers}">Back to Sellers</a>
+<a th:href="@{/sellers}" class="action-link">Back to Sellers</a>
 
 <br><br>
 
-<a th:href="@{/sellers/edit/{id}(id=${seller.id})}">Edit Seller</a>
+<a th:href="@{/sellers/edit/{id}(id=${seller.id})}" class="action-link">Edit Seller</a>
 </body>
 </html>

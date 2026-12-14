@@ -41,6 +41,13 @@ public class RegistrationController {
 
                     String username = formData.getFirst("username");
                     String password = formData.getFirst("password");
+                    String confirmPassword = formData.getFirst("confirmPassword");
+
+                    // Check if passwords match
+                    if (!password.equals(confirmPassword)) {
+                        model.addAttribute("error", "Passwords do not match.");
+                        return Mono.just("register");
+                    }
 
                     AppUser user = new AppUser();
                     user.setUsername(username);

@@ -2,10 +2,15 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" th:href="@{/style.css}">
 <title>Order History</title>
 </head>
 <body>
 <h1>Customer Order History</h1>
+
+<div class="action-container">
+<a th:href="@{/orders}" class="action-link">Back to Orders</a>
+</div>
 
 <form th:action="@{/orders/history}" method="get">
 
@@ -49,7 +54,7 @@ th:selected="${customer.id == selectedCustomerId}">
 <td th:text="${order.shippingAddress}"></td>
 <td th:text="${order.status}"></td>
 <td>
-<a th:href="@{/orders/view/{id}(id=${order.id})}">View Details</a>
+<a th:href="@{/orders/view/{id}(id=${order.id})}">View</a>
 </td>
 </tr>
 
@@ -61,6 +66,5 @@ th:selected="${customer.id == selectedCustomerId}">
 
 <br>
 
-<a th:href="@{/orders}">Back to Orders</a>
 </body>
 </html>

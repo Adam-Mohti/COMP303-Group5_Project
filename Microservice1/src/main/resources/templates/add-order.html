@@ -2,12 +2,18 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" th:href="@{/style.css}">
 <title>Place Order</title>
 </head>
 <body>
 
 <h1>Place a New Order</h1>
 
+<div class="action-container">
+<a th:href="@{/orders}" class="action-link">Back to Orders</a>
+</div>
+
+<div class="details-container">
 <form th:action="@{/orders/save}" method="post">
 
 <label>Select Customer:</label>
@@ -48,9 +54,7 @@ th:text="${product.productName + ' - $' + product.price}">
 
 </form>
 
-<br>
-
-<a th:href="@{/orders}">Back to Orders</a>
+</div>
 
 </body>
 </html>

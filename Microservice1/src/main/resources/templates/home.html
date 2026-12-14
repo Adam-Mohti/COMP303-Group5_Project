@@ -2,24 +2,31 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" th:href="@{/style.css}">
 <title>Home Page</title>
 </head>
 <body>
 <h1>Online Marketplace Management System</h1>
+
+<div class="logout-container">
+<form th:action="@{/logout}" method="post">
+<button class="logout-button" type="submit">Logout</button>
+</form>
+</div>
+
 <p>Welcome to the Online Marketplace Management System.</p>
 
 <div class="menu">
 <h2>Management Menu</h2>
 
-<form th:action="@{/logout}" method="post">
-<button type="submit">Logout</button>
-</form>
+<div class="tile-container">
+<a class="tile" th:href="@{/sellers}">Manage Sellers</a>
+<a class="tile" th:href="@{/products}">Manage Products</a>
+<a class="tile" th:href="@{/customers}">Manage Customers</a>
+<a class="tile" th:href="@{/orders}">Manage Orders</a>
+<a class="tile" th:href="@{/orders/history}">Order History</a>
+</div>
 
-<a th:href="@{/sellers}">Manage Sellers</a>
-<a th:href="@{/products}">Manage Products</a>
-<a th:href="@{/customers}">Manage Customers</a>
-<a th:href="@{/orders}">Manage Orders</a>
-<a th:href="@{/orders/history}">Order History</a>
 </div>
 </body>
 </html>

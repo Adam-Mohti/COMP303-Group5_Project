@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" th:href="@{/style.css}">
+<title>Insert title here</title>
+</head>
+<body>
+<h1>Seller Details</h1>
+
+<div class="action-container">
+<a th:href="@{/sellers}" class="action-link">Back to Sellers</a>
+</div>
+
+<div class="details-container">
+
+<p><strong>Seller Name:</strong>
+<span th:text="${seller.sellerName}"></span>
+</p>
+
+<p><strong>Business Name:</strong>
+<span th:text="${seller.businessName}"></span>
+</p>
+
+<p><strong>Email:</strong>
+<span th:text="${seller.email}"></span>
+</p>
+
+<p><strong>Phone:</strong>
+<span th:text="${seller.phone}"></span>
+</p>
+
+<p><strong>Business Address:</strong>
+<span th:text="${seller.businessAddress}"></span>
+</p>
+
+<p><strong>Registration Date:</strong>
+<span th:text="${seller.registrationDate}"></span>
+</p>
+
+<p><strong>Status:</strong>
+<span th:text="${seller.status}"></span>
+</p>
+
+<br>
+
+<br><br>
+
+<a th:href="@{/sellers/edit/{id}(id=${seller.id})}" class="action-link">Edit Customer</a>
+</div>
+
+</body>
+</html>
