@@ -2,15 +2,17 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" th:href="@{/style.css}">
 <title>Manage Customers</title>
 </head>
 <body>
 <h1>Customer Management</h1>
 
-<a th:href="@{/home}">Back to Home</a>
-<br><br>
+<div class="action-container">
+<a th:href="@{/home}" class="action-link">Back to Home</a>
 
-<a th:href="@{/customers/add}">Register New Customer</a>
+<a th:href="@{/customers/add}" class="action-link">Register New Customer</a>
+</div>
 
 <br><br>
 
@@ -35,9 +37,11 @@
 <td th:text="${customer.city}"></td>
 
 <td>
+
 <a th:href="@{/customers/view/{id}(id=${customer.id})}">View</a> |
 <a th:href="@{/customers/edit/{id}(id=${customer.id})}">Edit</a> |
 <a th:href="@{/customers/delete/{id}(id=${customer.id})}">Delete</a>
+
 </td>
 </tr>
 </tbody>

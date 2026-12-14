@@ -2,11 +2,17 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" th:href="@{/style.css}">
 <title>Edit Seller</title>
 </head>
 <body>
 <h1>Edit Seller Information</h1>
 
+<div class="action-container">
+<a th:href="@{/sellers}" class="action-link">Back to Sellers</a>
+</div>
+
+<div class="details-container">
 <form th:action="@{/sellers/update/{id}(id=${seller.id})}"
 th:object="${seller}" method="post">
 
@@ -45,7 +51,7 @@ th:object="${seller}" method="post">
 
 </form>
 
-<br>
-<a th:href="@{/sellers}">Back to Sellers</a>
+</div>>
+
 </body>
 </html>

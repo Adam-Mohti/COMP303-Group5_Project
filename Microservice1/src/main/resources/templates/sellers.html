@@ -2,16 +2,19 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" th:href="@{/style.css}">
 <title>Sellers</title>
 </head>
 <body>
 
 <h1>Seller Management</h1>
 
-<a th:href="@{/home}">Back to Home</a>
-<br><br>
+<div class="action-container">
+<a th:href="@{/home}" class="action-link">Back to Home</a>
 
-<a th:href="@{/sellers/add}">Add New Seller</a>
+
+<a th:href="@{/sellers/add}" class="action-link">Add New Seller</a>
+</div>
 
 <br><br>
 

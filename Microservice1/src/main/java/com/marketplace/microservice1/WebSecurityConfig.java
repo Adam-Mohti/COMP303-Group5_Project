@@ -49,24 +49,59 @@ public class WebSecurityConfig {
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
 
         return http
-        		.csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf.disable())
+
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers("/", "/home", "/login", "/register").permitAll()
                         .anyExchange().authenticated()
                 )
+
                 .formLogin(form -> form
                         .loginPage("/login")
+
+                        // Redirect after successful login
                         .authenticationSuccessHandler((webFilterExchange, authentication) -> {
-                            webFilterExchange.getExchange().getResponse()
-                                    .setStatusCode(org.springframework.http.HttpStatus.SEE_OTHER);
-                            webFilterExchange.getExchange().getResponse()
-                                    .getHeaders().setLocation(
-                                            java.net.URI.create("/home")
-                                    );
-                            return reactor.core.publisher.Mono.empty();
+                            var response = webFilterExchange.getExchange().getResponse();
+
+                            response.setStatusCode(
+                                    org.springframework.http.HttpStatus.SEE_OTHER);
+
+                            response.getHeaders().setLocation(
+                                    java.net.URI.create("/home"));
+
+                            return response.setComplete();
+                        })
+
+                        // Redirect after incorrect username or password
+                        .authenticationFailureHandler((webFilterExchange, exception) -> {
+                            var response = webFilterExchange.getExchange().getResponse();
+
+                            response.setStatusCode(
+                                    org.springframework.http.HttpStatus.SEE_OTHER);
+
+                            response.getHeaders().setLocation(
+                                    java.net.URI.create("/login?error"));
+
+                            return response.setComplete();
                         })
                 )
+
+                .logout(logout -> logout
+                        .logoutSuccessHandler((webFilterExchange, authentication) -> {
+                            var response = webFilterExchange.getExchange().getResponse();
+
+                            response.setStatusCode(
+                                    org.springframework.http.HttpStatus.SEE_OTHER);
+
+                            response.getHeaders().setLocation(
+                                    java.net.URI.create("/login?logout"));
+
+                            return response.setComplete();
+                        })
+                )
+
                 .httpBasic(Customizer.withDefaults())
+
                 .build();
     }
 }

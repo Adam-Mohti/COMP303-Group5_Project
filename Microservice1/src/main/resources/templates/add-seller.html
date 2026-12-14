@@ -2,11 +2,17 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" th:href="@{/style.css}">
 <title>Add Seller</title>
 </head>
 <body>
 <h1>Register New Seller</h1>
 
+<div class="action-container">
+<a th:href="@{/sellers}" class="action-link">Back to Sellers</a>
+</div>
+
+<div class="details-container">
 <form th:action="@{/sellers/save}" th:object="${seller}" method="post">
 
 <label>Seller Name:</label>
@@ -44,7 +50,7 @@
 
 </form>
 
-<br>
-<a th:href="@{/sellers}">Back to Sellers</a>
+</div>
+
 </body>
 </html>

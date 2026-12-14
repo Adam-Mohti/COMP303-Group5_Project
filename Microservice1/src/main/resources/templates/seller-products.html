@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" th:href="@{/style.css}">
 <title>Products by Seller</title>
 </head>
 <body>
@@ -38,6 +39,6 @@ Seller ID:
 
 <br>
 
-<a th:href="@{/products}">Back to Products</a>
+<a th:href="@{/products}" class="action-link">Back to Products</a>
 </body>
 </html>
